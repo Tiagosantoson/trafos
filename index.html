@@ -45,6 +45,28 @@ function saveLocal(){ try{localStorage.setItem('trafos_users',JSON.stringify(use
 async function carregarDoFirebase(){
   if(!db) return;
   db.collection('trafos').orderBy('criadoEm','desc').onSnapshot(snap=>{ trafos=snap.docs.map(d=>({fid:d.id,...d.data()})); render(); });
+  db.collection('users').onSnapshot(snap=>{
+    let doBanco = snap.docs.map(d=>d.data());
+    let base = [{nome:'Dono',login:'dono',senha:'123',cargo:'Dono'},{nome:'Admin',login:'admin',senha:'123',cargo:'Administrativo'},{nome:'João Prospector',login:'joao',senha:'123',cargo:'Prospector'},{nome:'Técnico',login:'tecnico',senha:'123',cargo:'Técnico'}];
+    let mapa = {};
+    [...base, ...doBanco].forEach(u=> mapa[u.login]=u);
+    users = Object.values(mapa);
+    render(); preencherSelects();
+  });
+}
+  if(!db) return;
+  db.collection('trafos').orderBy('criadoEm','desc').onSnapshot(snap=>{ trafos=snap.docs.map(d=>({fid:d.id,...d.data()})); render(); });
+  db.collection('users').onSnapshot(snap=>{
+    let doBanco = snap.docs.map(d=>d.data());
+    let base = [{nome:'Dono',login:'dono',senha:'123',cargo:'Dono'},{nome:'Admin',login:'admin',senha:'123',cargo:'Administrativo'},{nome:'João Prospector',login:'joao',senha:'123',cargo:'Prospector'},{nome:'Técnico',login:'tecnico',senha:'123',cargo:'Técnico'}];
+    let mapa = {};
+    [...base, ...doBanco].forEach(u=> mapa[u.login]=u);
+    users = Object.values(mapa);
+    render(); preencherSelects();
+  });
+}
+  if(!db) return;
+  db.collection('trafos').orderBy('criadoEm','desc').onSnapshot(snap=>{ trafos=snap.docs.map(d=>({fid:d.id,...d.data()})); render(); });
   db.collection('users').onSnapshot(snap=>{ if(!snap.empty){ users=snap.docs.map(d=>d.data()); } render(); preencherSelects(); });
 }
 function login(){let u=document.getElementById('lUser').value.trim().toLowerCase(),p=document.getElementById('lPass').value.trim();let f=users.find(x=>x.login==u&&x.senha==p);if(!f){alert('Login ou senha errado');return}cur=f;document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('userInfo').innerText=f.nome+' - '+f.cargo;document.getElementById('quemLogado').innerText=f.nome+' ('+f.cargo+')'; preencherSelects(); render(); carregarDoFirebase();}
@@ -75,6 +97,17 @@ document.getElementById('lista').innerHTML=trafos.map(t=>{let key=t.fid||t.id; l
 async function fazerRetorno(key){let t=trafos.find(x=>(x.fid||x.id)==key);let req=parseFloat(document.getElementById('rReq'+key).value||0),per=parseFloat(document.getElementById('rPer'+key).value||0),inj=parseFloat(document.getElementById('rInj'+key).value||0);let soma=req+inj;let perc=soma?per/soma*100:(req?per/req*100:0);let f=faixa(perc);let ret={req,perda:per,inj,perc,faixa:f.txt};if(db&&t.fid){ await db.collection('trafos').doc(t.fid).update({retorno:ret}); } else { t.retorno=ret; render(); } alert('Retorno salvo! Faixa real: '+f.txt+' ('+perc.toFixed(1)+'%)')}
 async function excluir(key){if(!podeExcluir()){alert('Só Dono/Admin pode excluir');return}if(confirm('Excluir?')){ if(db){ let t=trafos.find(x=>(x.fid||x.id)==key); if(t&&t.fid) await db.collection('trafos').doc(t.fid).delete(); } else { trafos=trafos.filter(t=>(t.fid||t.id)!=key); render(); } }}  
 async function excluirUser(login){if(login=='dono'){alert('Não pode excluir o Dono');return}if(!confirm('Excluir usuário '+login+'?'))return;users=users.filter(u=>u.login!==login);saveLocal();if(db){ let snap=await db.collection('users').where('login','==',login).get(); snap.forEach(d=>d.ref.delete()); } render();}
-async function addUser(){if(!cur||(cur.cargo!='Dono'&&cur.cargo!='Administrativo')){alert('Só Dono/Admin pode cadastrar usuário');return}let nu={nome:document.getElementById('uNome').value,login:document.getElementById('uLogin').value.trim().toLowerCase(),senha:document.getElementById('uSenha').value.trim(),cargo:document.getElementById('uCargo').value};users.push(nu);saveLocal();if(db){ await db.collection('users').add(nu); } render();alert('Usuário criado!')}
+async function addUser(){
+  if(!cur||(cur.cargo!='Dono'&&cur.cargo!='Administrativo')){alert('Só Dono/Admin pode cadastrar usuário');return}
+  let nu={nome:document.getElementById('uNome').value,login:document.getElementById('uLogin').value.trim().toLowerCase(),senha:document.getElementById('uSenha').value.trim(),cargo:document.getElementById('uCargo').value};
+  if(!nu.nome||!nu.login||!nu.senha){alert('Preencha nome, login e senha');return}
+  if(users.find(u=>u.login==nu.login)){alert('Já existe um usuário com esse login');return}
+  try{
+    if(db){ await db.collection('users').doc(nu.login).set(nu); }
+    users.push(nu); saveLocal(); render(); preencherSelects();
+    alert('Usuário criado! Agora ele já consegue logar: '+nu.login);
+    document.getElementById('uNome').value=''; document.getElementById('uLogin').value=''; document.getElementById('uSenha').value='';
+  }catch(e){ alert('Não salvou no Firebase: '+e.message); }
+}
 document.querySelectorAll('#cad input, #cad select').forEach(i=>i.addEventListener('input',calc));calc();
 </script></body></html>
