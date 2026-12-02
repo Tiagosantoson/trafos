@@ -54,21 +54,7 @@ async function carregarDoFirebase(){
     render(); preencherSelects();
   });
 }
-  if(!db) return;
-  db.collection('trafos').orderBy('criadoEm','desc').onSnapshot(snap=>{ trafos=snap.docs.map(d=>({fid:d.id,...d.data()})); render(); });
-  db.collection('users').onSnapshot(snap=>{
-    let doBanco = snap.docs.map(d=>d.data());
-    let base = [{nome:'Dono',login:'dono',senha:'123',cargo:'Dono'},{nome:'Admin',login:'admin',senha:'123',cargo:'Administrativo'},{nome:'João Prospector',login:'joao',senha:'123',cargo:'Prospector'},{nome:'Técnico',login:'tecnico',senha:'123',cargo:'Técnico'}];
-    let mapa = {};
-    [...base, ...doBanco].forEach(u=> mapa[u.login]=u);
-    users = Object.values(mapa);
-    render(); preencherSelects();
-  });
-}
-  if(!db) return;
-  db.collection('trafos').orderBy('criadoEm','desc').onSnapshot(snap=>{ trafos=snap.docs.map(d=>({fid:d.id,...d.data()})); render(); });
-  db.collection('users').onSnapshot(snap=>{ if(!snap.empty){ users=snap.docs.map(d=>d.data()); } render(); preencherSelects(); });
-}
+ 
 function login(){let u=document.getElementById('lUser').value.trim().toLowerCase(),p=document.getElementById('lPass').value.trim();let f=users.find(x=>x.login==u&&x.senha==p);if(!f){alert('Login ou senha errado');return}cur=f;document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('userInfo').innerText=f.nome+' - '+f.cargo;document.getElementById('quemLogado').innerText=f.nome+' ('+f.cargo+')'; preencherSelects(); render(); carregarDoFirebase();}
 function preencherSelects(){
 let sp=document.getElementById('fProsp');let sp2=document.getElementById('fProsp2');let st=document.getElementById('fTec');
