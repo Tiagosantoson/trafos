@@ -28,12 +28,12 @@
 <script>
 // ===== COLOQUE SEU FIREBASE CONFIG AQUI =====
 const firebaseConfig = {
-  apiKey: "COLOQUE_SEU_FIREBASE_CONFIG_AQUI",
-  authDomain: "COLOQUE_SEU_FIREBASE_CONFIG_AQUI",
-  projectId: "COLOQUE_SEU_FIREBASE_CONFIG_AQUI",
-  storageBucket: "COLOQUE_SEU_FIREBASE_CONFIG_AQUI",
-  messagingSenderId: "COLOQUE_SEU_FIREBASE_CONFIG_AQUI",
-  appId: "COLOQUE_SEU_FIREBASE_CONFIG_AQUI"
+  apiKey: "AIzaSyDBnLxpjkAVJGlaXjfs9D1mYVVvLYWPkoI",
+  authDomain: "trafos-8968a.firebaseapp.com",
+  projectId: "trafos-8968a",
+  storageBucket: "trafos-8968a.firebasestorage.app",
+  messagingSenderId: "48185077587",
+  appId: "1:48185077587:web:846ae53833b4cf4dda2fa6"
 };
 let db=null;
 try{ firebase.initializeApp(firebaseConfig); db=firebase.firestore(); document.getElementById('syncStatus').innerText='Conectado - dados compartilhados'; }catch(e){ document.getElementById('syncStatus').innerText='Sem Firebase - coloque seu config para compartilhar'; }
