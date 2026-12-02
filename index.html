@@ -1,54 +1,109 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sistema Trafos - Prospector</title><style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f1f5f9}.top{background:#0f2a4a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}.top b{font-size:18px}.top button{background:#ef4444;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}.nav{display:flex;gap:8px;padding:12px;background:#fff;overflow:auto}.nav button{border:0;padding:10px 14px;border-radius:999px;background:#e2e8f0;cursor:pointer;white-space:nowrap}.nav button.on{background:#0f2a4a;color:#fff}.box{max-width:1000px;margin:14px auto;padding:0 12px}.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}h2{margin:0 0 12px}label{font-size:13px;font-weight:700;display:block;margin:12px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}textarea{min-height:90px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.btn{background:#16a34a;color:#fff;border:0;padding:13px;border-radius:10px;width:100%;font-weight:700;font-size:16px;cursor:pointer;margin-top:14px}.btn2{background:#0f2a4a;color:#fff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer}.btnAdd{background:#e0f2fe;border:1px dashed #0284c7;padding:10px;border-radius:10px;width:100%;cursor:pointer;margin-top:10px;font-weight:700}.item{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px;background:#f8fafc}.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.kpi{background:#fff;padding:14px;border-radius:14px;text-align:center}.kpi b{font-size:22px;display:block}.badge{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:800;color:#fff}.verde{background:#16a34a}.amarelo{background:#eab308;color:#111}.vermelho{background:#dc2626}.cinza{background:#64748b}.trafo{border-left:6px solid #0f2a4a}.small{font-size:13px;color:#475569}.login{max-width:420px;margin:60px auto;background:#fff;padding:24px;border-radius:18px;text-align:center}.login h1{color:#0f2a4a}.hidden{display:none}@media(max-width:600px){.row,.row3,.kpis{grid-template-columns:1fr}}
-</style></head><body>
-<div id="loginPage" class="box"><div class="login"><h1>⚡ Trafos</h1><p>Prospector - Sistema de Perdas</p><label style="text-align:left">Login</label><input id="lUser" placeholder="Ex: joao"><label style="text-align:left">Senha</label><input id="lPass" type="password" placeholder="Sua senha"><button class="btn" onclick="login()">Entrar</button></div></div>
-<div id="app" class="hidden"><div class="top"><b>⚡ Sistema Trafos</b><span id="userInfo"></span><button onclick="logout()">Sair</button></div>
-<div class="nav"><button id="bDash" class="on" onclick="show('dash')">Dashboard</button><button id="bCad" onclick="show('cad')">Cadastrar Trafo</button><button id="bList" onclick="show('list')">Trafos / Retorno</button><button id="bUsers" onclick="show('users')">Usuários</button></div><div class="box">
-<div id="dash" class="sec"><div class="kpis"><div class="kpi"><span>Trafos Cadastrados</span><b id="kTotal">0</b></div><div class="kpi"><span>Energia Recuperada</span><b id="kRec">0 kWh</b></div><div class="kpi"><span>Retornos Feitos</span><b id="kRet">0</b></div></div><div class="card"><h2>Resumo por Faixa Projetada</h2><div id="faixaResumo"></div></div><div class="card"><h2>Últimos Trafos</h2><div id="ultimos"></div></div></div>
-<div id="cad" class="sec hidden"><div class="card"><h2>Cadastrar Trafo - Campos em branco</h2><p class="small">Logado como: <b id="quemLogado"></b></p>
-<label>Nº do Trafo</label><input id="fTrafo" placeholder="">
-<div class="row"><div><label>Requerida (kWh)</label><input id="fReq" type="number" placeholder=""></div><div><label>Injetada (kWh) - Solar</label><input id="fInj" type="number" placeholder=""></div></div>
-<label>Perda Atual do Trafo (kWh)</label><input id="fPerda" type="number" placeholder="">
-<div class="row"><div><label>Prospector</label><select id="fProsp"><option value="">Selecione o Prospector</option></select></div><div><label>Prospector</label><select id="fProsp2"><option value="">Selecione o Prospector</option></select></div><div><label>Técnico Responsável</label><select id="fTec"><option value="">Selecione o Técnico</option></select></div></div>
-<label>Parecer / Observação</label><textarea id="fParecer" placeholder=""></textarea>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trafos - Controle</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial} body{margin:0;background:#f1f5f9;color:#0f172a}
+header{background:#0f172a;color:#fff;padding:18px 16px} header h1{margin:0;font-size:22px} header p{margin:4px 0 0;opacity:.8;font-size:13px}
+.wrap{max-width:900px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:16px}
+h2{margin:0 0 12px;font-size:18px}
+label{font-size:13px;font-weight:600;display:block;margin-top:10px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-top:4px;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}
+.btn-main{background:#2563eb;color:#fff;width:100%;margin-top:14px;font-size:16px}
+.btn-del{background:#fee2e2;color:#dc2626;padding:8px 12px}
+.search{margin-bottom:12px}
+.item{border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.badge{font-size:12px;padding:4px 8px;border-radius:20px;background:#dcfce7;color:#166534;font-weight:700}
+.badge.manut{background:#fef9c3;color:#854d0e} .badge.defeito{background:#fee2e2;color:#991b1b}
+small{color:#64748b} #status{font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>⚡ Trafos</h1><p>Controle de transformadores • Conectado no Firebase</p></header>
+<div class="wrap">
+  <div class="card">
+    <h2>Cadastrar Trafo</h2>
+    <label>Nome / Código do Trafo</label>
+    <input id="nome" placeholder="Ex: Trafo Rua A - 001">
+    <div class="row">
+      <div><label>Potência (kVA)</label><input id="potencia" type="number" placeholder="75"></div>
+      <div><label>Status</label>
+        <select id="status"><option>Ativo</option><option>Manutenção</option><option>Defeito</option></select>
+      </div>
+    </div>
+    <label>Local / Endereço</label>
+    <input id="local" placeholder="Ex: Maceió - Ponta Verde">
+    <label>Observação</label>
+    <input id="obs" placeholder="Ex: Troca de óleo feita">
+    <button class="btn-main" onclick="salvar()">+ Salvar Trafo</button>
+    <div id="status">Conectando...</div>
+  </div>
+
+  <div class="card">
+    <h2>Lista de Trafos (<span id="total">0</span>)</h2>
+    <input class="search" id="busca" placeholder="🔍 Pesquisar por nome ou local..." oninput="render()">
+    <div id="lista">Carregando...</div>
+  </div>
 </div>
-<div class="card"><h2>COD 100</h2><div id="box100"></div><button class="btnAdd" onclick="addCod('100')">+ Adicionar Código 100</button><p><b>Total COD 100: <span id="t100">0</span> kWh</b></p></div>
-<div class="card"><h2>COD 200</h2><div id="box200"></div><button class="btnAdd" onclick="addCod('200')">+ Adicionar Código 200</button><p><b>Total COD 200: <span id="t200">0</span> kWh</b></p></div>
-<div class="card"><h2>COD 300</h2><div id="box300"></div><button class="btnAdd" onclick="addCod('300')">+ Adicionar Código 300</button><p><b>Total COD 300: <span id="t300">0</span> kWh</b></p></div>
-<div class="card"><h2>Inclusões / Exclusões</h2><div class="row"><div><label>Qtd Inclusões (casas / medidores)</label><input id="fIncQtd" type="number" value=""></div><div><label>Incremento Inclusões (kWh)</label><input id="fIncKwh" type="number" value=""></div></div><div class="row"><div><label>Qtd Exclusões (casas / medidores)</label><input id="fExcQtd" type="number" value=""></div><div><label>Decremento Exclusões (kWh)</label><input id="fExcKwh" type="number" value=""></div></div></div>
-<div class="card"><h2>Iluminação Pública</h2><label>Consumo já Cadastrado no Sistema (kWh)</label><input id="fIpCad" type="number" placeholder=""><div id="boxIp"></div><button class="btnAdd" onclick="addIp()">+ Adicionar Lâmpada</button><p><b>Levantamento Total IP: <span id="tIp">0</span> kWh</b> | Comparação (Levantado - Cadastrado): <b id="tIpDif">0</b> kWh</p></div>
-<div class="card"><h2>Resultado Final</h2><div id="resultado"><p class="small">Preencha os campos que o cálculo aparece aqui.</p></div><button class="btn" onclick="salvarTrafo()">Salvar Trafo</button></div></div>
-<div id="list" class="sec hidden"><div class="card"><h2>Trafos Cadastrados / Retorno 2 Meses</h2><div id="lista"></div></div></div>
-<div id="users" class="sec hidden"><div class="card"><h2>Cadastrar Usuário (Admin / Dono)</h2><label>Nome</label><input id="uNome"><label>Login</label><input id="uLogin"><label>Senha</label><input id="uSenha"><label>Cargo</label><select id="uCargo"><option>Prospector</option><option>Técnico</option><option>Administrativo</option><option>Dono</option></select><button class="btn" onclick="addUser()">Cadastrar Usuário</button><div id="listaUsers" style="margin-top:14px"></div></div></div>
-</div></div>
-<script>
-let users=JSON.parse(localStorage.getItem('trafos_users')||'null')||[{nome:'Dono',login:'dono',senha:'123',cargo:'Dono'},{nome:'Admin',login:'admin',senha:'123',cargo:'Administrativo'},{nome:'João Prospector',login:'joao',senha:'123',cargo:'Prospector'},{nome:'Técnico',login:'tecnico',senha:'123',cargo:'Técnico'}];
-let trafos=JSON.parse(localStorage.getItem('trafos_data')||'[]');let cur=null;
-function save(){localStorage.setItem('trafos_users',JSON.stringify(users));localStorage.setItem('trafos_data',JSON.stringify(trafos))}
-function login(){let u=document.getElementById('lUser').value.trim().toLowerCase(),p=document.getElementById('lPass').value.trim();let f=users.find(x=>x.login==u&&x.senha==p);if(!f){alert('Login ou senha errado');return}cur=f;document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('userInfo').innerText=f.nome+' - '+f.cargo;document.getElementById('quemLogado').innerText=f.nome+' ('+f.cargo+')';
-                 preencherSelects();if(f.cargo=='Prospector'){document.getElementById('fProsp').value='';document.getElementById('fProsp2').value='';document.getElementById('fTec').value=''}render()}
-function preencherSelects(){
-let sp=document.getElementById('fProsp');let sp2=document.getElementById('fProsp2');let st=document.getElementById('fTec');
-if(!sp||!st) return;
-sp.innerHTML='<option value="">Selecione o Prospector</option>'+users.filter(u=>u.cargo=='Prospector').map(u=>'<option value="'+u.nome+'">'+u.nome+'</option>').join('');
-  sp2.innerHTML='<option value="">Selecione o Prospector</option>'+users.filter(u=>u.cargo=='Prospector').map(u=>'<option value="'+u.nome+'">'+u.nome+'</option>').join('');
-st.innerHTML='<option value="">Selecione o Técnico</option>'+users.filter(u=>u.cargo=='Técnico').map(u=>'<option value="'+u.nome+'">'+u.nome+'</option>').join('');
-}
-function logout(){location.reload()}  
-function show(s){['dash','cad','list','users'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(s).classList.remove('hidden');['bDash','bCad','bList','bUsers'].forEach(b=>document.getElementById(b).classList.remove('on'));document.getElementById({dash:'bDash',cad:'bCad',list:'bList',users:'bUsers'}[s]).classList.add('on');render()}
-let codOptions100=['101','109','115','129','154','164','165','168','171','172','174','175','176','180','188','190'],codOptions200=['201','202','203','209','210','211','212','214','215','218','220','221','230'],codOptions300=['301','302','303','305','306','307','308','309','310','311','314','315','320'];
-function addCod(g){let box=document.getElementById('box'+g);let opts=(g=='100'?codOptions100:g=='200'?codOptions200:codOptions300).map(o=>'<option value="'+o+'">'+o+'</option>').join('');let d=document.createElement('div');d.className='item';d.innerHTML='<div class="row3"><div><label>Código</label><select class="cCod">'+opts+'</select></div><div><label>Qtd Clientes</label><input type="number" class="cQtd" oninput="calc()"></div><div><label>Projeção TOTAL desse código (kWh)</label><input type="number" class="cProj" oninput="calc()"></div></div><p class="small">Por cliente: <b class="cPor">0</b> kWh</p><button class="btn2" onclick="this.parentElement.remove();calc()">Remover</button>';box.appendChild(d);calc()}
-function addIp(){let d=document.createElement('div');d.className='item';d.innerHTML='<div class="row3"><div><label>Tipo Lâmpada</label><select class="iTipo"><option>LED</option><option>V.S</option><option>V.M</option></select></div><div><label>Quantidade</label><input type="number" class="iQtd" oninput="calc()"></div><div><label>Potência (W)</label><input type="number" class="iPot" oninput="calc()"></div></div><p class="small">Consumo linha: <b class="iCons">0</b> kWh (Qtd x Pot x 12h x 30d /1000)</p><button class="btn2" onclick="this.parentElement.remove();calc()">Remover</button>';document.getElementById('boxIp').appendChild(d);calc()}
-function getCod(g){let els=document.querySelectorAll('#box'+g+' .item');let tot=0,det=[];els.forEach(e=>{let cod=e.querySelector('.cCod').value,q=parseFloat(e.querySelector('.cQtd').value||0),p=parseFloat(e.querySelector('.cProj').value||0);let por=q? (p/q):0;e.querySelector('.cPor').innerText=por.toFixed(1);tot+=p;det.push({cod,qtd:q,proj:p,por})});document.getElementById('t'+g).innerText=tot;return{tot,det}}
-function getIp(){let tot=0,det=[];document.querySelectorAll('#boxIp .item').forEach(e=>{let t=e.querySelector('.iTipo').value,q=parseFloat(e.querySelector('.iQtd').value||0),pot=parseFloat(e.querySelector('.iPot').value||0);let cons=q*pot*12*30/1000;e.querySelector('.iCons').innerText=cons.toFixed(1);tot+=cons;det.push({tipo:t,qtd:q,pot,cons})});document.getElementById('tIp').innerText=tot.toFixed(1);let cad=parseFloat(document.getElementById('fIpCad').value||0);document.getElementById('tIpDif').innerText=(tot-cad).toFixed(1);return{tot,det,cad,dif:tot-cad}}
-function faixa(p){if(p<0)return{txt:'Inconsistente',cls:'cinza'};if(p<=10)return{txt:'Adequada',cls:'verde'};if(p<=20)return{txt:'Atenção',cls:'amarelo'};return{txt:'Crítico',cls:'vermelho'}}
-function calc(){let c100=getCod('100'),c200=getCod('200'),c300=getCod('300'),ip=getIp();let req=parseFloat(document.getElementById('fReq').value||0),inj=parseFloat(document.getElementById('fInj').value||0),per=parseFloat(document.getElementById('fPerda').value||0);let incQtd=parseFloat(document.getElementById('fIncQtd').value||0),inc=parseFloat(document.getElementById('fIncKwh').value||0),excQtd=parseFloat(document.getElementById('fExcQtd').value||0),exc=parseFloat(document.getElementById('fExcKwh').value||0);let rec=(c100.tot+c200.tot+c300.tot)+inc+ip.tot-exc;let soma=req+inj;let percAtual=soma?per/soma*100:0;let sobra=per-rec;let percNova=soma?sobra/soma*100:0;let fAtual=faixa(percAtual),fNova=faixa(percNova);document.getElementById('resultado').innerHTML='<p>Energia Recuperada Total = (COD100 '+c100.tot+' + COD200 '+c200.tot+' + COD300 '+c300.tot+') + Inclusões '+incQtd+' casas ('+inc+' kWh) + Iluminação Cheia '+ip.tot.toFixed(1)+' - Exclusões '+excQtd+' casas ('+exc+' kWh) = <b>'+rec.toFixed(1)+' kWh</b></p><p>% Perda Atual: '+percAtual.toFixed(1)+'% - <span class="badge '+fAtual.cls+'">'+fAtual.txt+'</span></p><p>Perda que sobra: '+sobra.toFixed(1)+' kWh</p><p><b>Com essa projeção o trafo vai para: <span class="badge '+fNova.cls+'">'+fNova.txt+'</span> ('+percNova.toFixed(1)+'%)</b></p><p class="small">Comparação IP só no relatório: Levantado '+ip.tot.toFixed(1)+' - Cadastrado '+ip.cad+' = '+(ip.dif).toFixed(1)+' kWh</p>';return{rec,sobra,percAtual,percNova,fAtual,fNova,c100,c200,c300,ip,inc,exc,incQtd,excQtd}}
-function salvarTrafo(){let c=calc();let t={id:Date.now(),trafo:document.getElementById('fTrafo').value,req:parseFloat(document.getElementById('fReq').value||0),inj:parseFloat(document.getElementById('fInj').value||0),perda:parseFloat(document.getElementById('fPerda').value||0),prosp:document.getElementById('fProsp').value,prosp2:document.getElementById('fProsp2').value,tec:document.getElementById('fTec').value,parecer:document.getElementById('fParecer').value,inc:c.inc,exc:c.exc,incQtd:c.incQtd,excQtd:c.excQtd,c100:c.c100,c200:c.c200,c300:c.c300,ip:c.ip,rec:c.rec,percAtual:c.percAtual,percNova:c.percNova,faixaNova:c.fNova.txt,quem:cur?cur.nome:'',data:new Date().toLocaleDateString('pt-BR'),retorno:null};if(!t.trafo){alert('Informe o nº do trafo');return}trafos.push(t);save();alert('Trafo salvo! Faixa projetada: '+t.faixaNova);document.querySelectorAll('#cad input, #cad textarea').forEach(i=>i.value='');document.querySelectorAll('#box100,#box200,#box300,#boxIp').forEach(b=>b.innerHTML='');show('list')}
-function render(){let tot=trafos.length,rec=trafos.reduce((a,b)=>a+b.rec,0),ret=trafos.filter(t=>t.retorno).length;document.getElementById('kTotal').innerText=tot;document.getElementById('kRec').innerText=rec.toFixed(1)+' kWh';document.getElementById('kRet').innerText=ret;let counts={Adequada:0,Atenção:0,Crítico:0,Inconsistente:0};trafos.forEach(t=>counts[t.faixaNova]++);document.getElementById('faixaResumo').innerHTML=Object.entries(counts).map(([k,v])=>'<p>'+k+': <b>'+v+'</b></p>').join('');document.getElementById('ultimos').innerHTML=trafos.slice(-5).reverse().map(t=>'<p><b>'+t.trafo+'</b> - '+t.rec.toFixed(1)+' kWh - <span class="badge '+(t.faixaNova=='Adequada'?'verde':t.faixaNova=='Atenção'?'amarelo':t.faixaNova=='Crítico'?'vermelho':'cinza')+'">'+t.faixaNova+'</span></p>').join('')||'Nenhum ainda';document.getElementById('lista').innerHTML=trafos.map(t=>{let ret=t.retorno?'<p><b>RETORNO:</b> Requerida Atual '+t.retorno.req+' - Perda Atual '+t.retorno.perda+' - % Atual '+t.retorno.perc.toFixed(1)+'% - Faixa Real: '+t.retorno.faixa+' '+(t.retorno.faixa==t.faixaNova?'✅ Bateu a projeção':'❌ Não bateu')+'</p>':'<div class="row"><div><label>Requerida Atual</label><input id="rReq'+t.id+'" type="number"></div><div><label>Perda Atual</label><input id="rPer'+t.id+'" type="number"></div></div><div class="row"><div><label>Injetada Atual (se tiver)</label><input id="rInj'+t.id+'" type="number"></div><div><label>&nbsp;</label><button class="btn2" style="width:100%" onclick="fazerRetorno('+t.id+')">Registrar Retorno 2 Meses</button></div></div>';return '<div class="card trafo"><h3>Trafo '+t.trafo+''+'</h3><p class="small">Prospector: '+t.prosp+(t.prosp2?' / '+t.prosp2:'')+' | Técnico: '+t.tec+' | Cadastrado por: '+t.quem+' em '+t.data+'</p><p>Requerida '+t.req+' + Injetada '+t.inj+' = '+(t.req+t.inj)+' | Perda '+t.perda+' | % Atual '+t.percAtual.toFixed(1)+'%</p><p>Recuperada: <b>'+t.rec.toFixed(1)+' kWh</b> | Projeção: <span class="badge '+(t.faixaNova=='Adequada'?'verde':t.faixaNova=='Atenção'?'amarelo':t.faixaNova=='Crítico'?'vermelho':'cinza')+'">'+t.faixaNova+' ('+t.percNova.toFixed(1)+'%)</span></p><p class="small">COD100 '+t.c100.tot+' | COD200 '+t.c200.tot+' | COD300 '+t.c300.tot+' | Inclusões '+(t.incQtd||0)+' casas ('+t.inc+' kWh) | Exclusões '+(t.excQtd||0)+' casas ('+t.exc+' kWh) | IP Levantado '+t.ip.tot.toFixed(1)+' | IP Cadastrado '+t.ip.cad+' | Dif IP '+(t.ip.dif).toFixed(1)+' kWh</p><p>Parecer: '+t.parecer+'</p>'+ret+'<button class="btn2" onclick="excluir('+t.id+')">Excluir</button></div>'}).join('')||'Nenhum trafo ainda';document.getElementById('listaUsers').innerHTML=users.map(u=>'<p>'+u.nome+' - '+u.login+' - '+u.cargo+' <button class="btn2" onclick="excluirUser(\''+u.login+'\')">Excluir</button></p>').join('');document.getElementById('bUsers').style.display=(cur&&['dono','administrativo','administrador','admin'].includes((cur.cargo||'').toLowerCase()))?'':'none';}
-function fazerRetorno(id){let t=trafos.find(x=>x.id==id);let req=parseFloat(document.getElementById('rReq'+id).value||0),per=parseFloat(document.getElementById('rPer'+id).value||0),inj=parseFloat(document.getElementById('rInj'+id).value||0);let soma=req+inj;let perc=soma?per/soma*100:(req?per/req*100:0);let f=faixa(perc);t.retorno={req,perda:per,inj,perc,faixa:f.txt};save();render();alert('Retorno salvo! Faixa real: '+f.txt+' ('+perc.toFixed(1)+'%)')}
-function excluir(id){if(confirm('Excluir?')){trafos=trafos.filter(t=>t.id!=id);save();render()}}  
-  function excluirUser(login){if(login=='dono'){alert('Não pode excluir o Dono');return}if(!confirm('Excluir usuário '+login+'?'))return;users=users.filter(u=>u.login!==login);save();render()}
-function addUser(){if(!cur||(cur.cargo!='Dono'&&cur.cargo!='Administrativo')){alert('Só Dono/Admin pode cadastrar usuário');return}users.push({nome:document.getElementById('uNome').value,login:document.getElementById('uLogin').value.trim().toLowerCase(),senha:document.getElementById('uSenha').value.trim(),cargo:document.getElementById('uCargo').value});save();render();alert('Usuário criado!')}
-document.querySelectorAll('#cad input, #cad select').forEach(i=>i.addEventListener('input',calc));calc();
-</script></body></html>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDb0NkpXqA7JGIAXfjS9DLaYVVyLVMpKoI",
+  authDomain: "trafos-8968a.firebaseapp.com",
+  projectId: "trafos-8968a",
+  storageBucket: "trafos-8968a.firebasestorage.app",
+  messagingSenderId: "486185077587",
+  appId: "1:486185077587:web:84758383bc4cf4dda2fa6",
+  measurementId: "G-ZBHQ4MPWMT"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const col = collection(db, "trafos");
+let dados = [];
+
+document.getElementById('status').innerText = "✅ Conectado no Firestore: trafos-8968a";
+
+window.salvar = async () => {
+  const nome = document.getElementById('nome').value.trim();
+  const potencia = document.getElementById('potencia').value;
+  const status = document.getElementById('status').value;
+  const local = document.getElementById('local').value.trim();
+  const obs = document.getElementById('obs').value.trim();
+  if(!nome){ alert("Coloca o nome do trafo!"); return; }
+  await addDoc(col, { nome, potencia, status, local, obs, criadoEm: serverTimestamp() });
+  document.getElementById('nome').value=''; document.getElementById('potencia').value='';
+  document.getElementById('local').value=''; document.getElementById('obs').value='';
+  alert("Trafo salvo! ✅");
+};
+
+window.excluir = async (id) => {
+  if(confirm("Excluir esse trafo?")) await deleteDoc(doc(db, "trafos", id));
+};
+
+window.render = () => {
+  const busca = document.getElementById('busca').value.toLowerCase();
+  const filtrados = dados.filter(t => (t.nome+t.local).toLowerCase().includes(busca));
+  document.getElementById('total').innerText = filtrados.length;
+  document.getElementById('lista').innerHTML = filtrados.length ? filtrados.map(t => `
+    <div class="item"><div><b>${t.nome}</b> <span class="badge ${t.status==='Manutenção'?'manut':t.status==='Defeito'?'defeito':''}">${t.status}</span><br>
+    <small>${t.potencia||'?'} kVA • ${t.local||'Sem local'}<br>${t.obs||''}</small></div>
+    <button class="btn-del" onclick="excluir('${t.id}')">Excluir</button></div>
+  `).join('') : "<p>Nenhum trafo ainda. Cadastra o primeiro acima!</p>";
+};
+
+onSnapshot(query(col, orderBy("criadoEm","desc")), (snap)=>{
+  dados = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  render();
+});
+</script>
+</body>
+</html>
