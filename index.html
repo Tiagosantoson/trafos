@@ -96,4 +96,5 @@ async function addUser(){
   }catch(e){ alert('Não salvou no Firebase: '+e.message); }
 }
 document.querySelectorAll('#cad input, #cad select').forEach(i=>i.addEventListener('input',calc));calc();
+carregarDoFirebase();
 </script></body></html>
